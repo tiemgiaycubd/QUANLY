@@ -22,6 +22,8 @@
     </script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Thư viện nén ảnh Browser Image Compression -->
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -338,6 +340,27 @@
             } catch (e) { console.error("Lỗi Telegram:", e); }
         }
 
+        // --- HÀM NÉN ẢNH (Thêm mới) ---
+        async function compressImage(file) {
+            if (!file) return null;
+            // Nếu không phải là ảnh thì trả về nguyên bản
+            if (!file.type.startsWith('image/')) return file;
+            
+            const options = {
+                maxSizeMB: 0.5,           // Dung lượng tối đa mong muốn (500KB - đủ rõ nét cho bill và giày)
+                maxWidthOrHeight: 1200,   // Chiều ngang/dọc tối đa
+                useWebWorker: true,       // Nén mượt mà không đơ trang
+            };
+            
+            try {
+                const compressedFile = await imageCompression(file, options);
+                return compressedFile;
+            } catch (error) {
+                console.error("Lỗi nén ảnh, sẽ sử dụng ảnh gốc:", error);
+                return file; // Trong trường hợp lỗi, fallback về file gốc
+            }
+        }
+
         // Tải ảnh trực tiếp lên ImageKit
         async function uploadToImageKit(file) {
             const formData = new FormData();
@@ -539,7 +562,7 @@
             const btn = document.getElementById('btn-submit-mua');
             const originalBtnHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader" class="w-5 h-5 animate-spin"></i><span>Đang tải lên...</span>`;
+            btn.innerHTML = `<i data-lucide="loader" class="w-5 h-5 animate-spin"></i><span>Đang nén ảnh & tải lên...</span>`;
             lucide.createIcons();
 
             let shoeNames = [];
@@ -557,13 +580,19 @@
             }
 
             const finalShoeName = shoeNames.join(' + ');
-            const fileGiay = document.getElementById('mua-anhgiay').files[0];
-            const fileBill = document.getElementById('mua-anhbill') ? document.getElementById('mua-anhbill').files[0] : null;
+            
+            // Lấy ảnh gốc
+            let fileGiay = document.getElementById('mua-anhgiay').files[0];
+            let fileBill = document.getElementById('mua-anhbill') ? document.getElementById('mua-anhbill').files[0] : null;
 
             let urlGiay = "";
             let urlBill = "";
 
             try {
+                // Nén ảnh trước khi upload
+                if (fileGiay) fileGiay = await compressImage(fileGiay);
+                if (fileBill) fileBill = await compressImage(fileBill);
+
                 if (fileGiay) urlGiay = await uploadToImageKit(fileGiay);
                 if (currentPaymentMethod === 'Chuyển khoản' && fileBill) urlBill = await uploadToImageKit(fileBill);
 
@@ -622,13 +651,16 @@
             const btn = document.getElementById('btn-submit-giat');
             const originalBtnHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader" class="w-5 h-5 animate-spin"></i><span>Đang xử lý...</span>`;
+            btn.innerHTML = `<i data-lucide="loader" class="w-5 h-5 animate-spin"></i><span>Đang nén ảnh & xử lý...</span>`;
             lucide.createIcons();
 
-            const fileGiay = document.getElementById('giat-anhgiay').files[0];
+            let fileGiay = document.getElementById('giat-anhgiay').files[0];
             let urlGiayGiat = "";
 
             try {
+                // Nén ảnh trước khi upload
+                if (fileGiay) fileGiay = await compressImage(fileGiay);
+
                 if (fileGiay) urlGiayGiat = await uploadToImageKit(fileGiay);
 
                 const payload = {
