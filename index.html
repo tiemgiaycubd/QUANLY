@@ -106,9 +106,15 @@
                 </div>
 
                 <form id="form-mua" onsubmit="submitMuaGiay(event)" class="space-y-4">
-                    <div class="mb-1">
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Số Điện Thoại Khách</label>
-                        <input type="tel" id="mua-sdt" placeholder="Nhập SĐT khách hàng..." required class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                    <div class="grid grid-cols-2 gap-3 mb-1">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tên Khách</label>
+                            <input type="text" id="mua-ten" required class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">SĐT</label>
+                            <input type="tel" id="mua-sdt" required class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                        </div>
                     </div>
 
                     <div class="pt-2 border-t border-slate-100">
@@ -277,7 +283,7 @@
     <!-- FIREBASE MODULE -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, setDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAWRBa3-QI8QG6kfP2J_qzgbpDz2_GJPp8",
@@ -294,13 +300,14 @@
         // Đẩy các hàm Firebase ra Window
         window.firebaseDb = db;
         window.fbAddDoc = addDoc;
+        window.fbSetDoc = setDoc;
         window.fbCollection = collection;
         window.fbGetDocs = getDocs;
         window.fbDeleteDoc = deleteDoc;
         window.fbDoc = doc;
     </script>
 
-    <!-- CORE LOGIC JAVASCRIPT (HYBRID: ĐỌC BASEROW + FIREBASE, GHI FIREBASE + TỰ ĐỘNG ĐẨY THU_CHI) -->
+    <!-- CORE LOGIC JAVASCRIPT (HYBRID: ĐỌC BASEROW + FIREBASE, GHI FIREBASE) -->
     <script>
         const APP_CONFIG = {
             imageKitPrivateKey: 'private_VmxMhMF+rrRzNAireiHKHhaRa0Y=',
@@ -378,8 +385,9 @@
         }
 
         function fillAnonymous() {
+            document.getElementById('mua-ten').value = "Khách vãng lai";
             document.getElementById('mua-sdt').value = "0000000000";
-            showToast("Đã điền SĐT khách ẩn danh", "success");
+            showToast("Đã điền thông tin ẩn danh", "success");
         }
 
         function selectPayment(method) {
@@ -547,7 +555,7 @@
             }
         }
 
-        // CHỐT ĐƠN MUA GIÀY MỚI (LƯU FIREBASE & TỰ ĐỘNG ĐẨY SANG BẢNG THU_CHI)
+        // CHỐT ĐƠN MUA GIÀY MỚI (LƯU FIREBASE + ĐỒNG BỘ SANG THU_CHI VỚI ID CỐ ĐỊNH CHỐNG TRÙNG)
         async function submitMuaGiay(e) {
             e.preventDefault();
             const btn = document.getElementById('btn-submit-mua');
@@ -558,11 +566,16 @@
 
             let shoeNames = [];
             let totalVal = 0;
+            let totalPairs = 0;
             document.querySelectorAll('.shoe-row').forEach(row => {
                 let n = row.querySelector('.shoe-name').value.trim();
                 let p = parseInt(row.querySelector('.shoe-price').value) || 0;
                 if (p > 0 && p < 10000) p *= 1000;
-                if (n) { shoeNames.push(n); totalVal += p; }
+                if (n) { 
+                    shoeNames.push(n); 
+                    totalVal += p; 
+                    totalPairs++;
+                }
             });
 
             if(shoeNames.length === 0) {
@@ -585,41 +598,42 @@
                 if (fileGiay) urlGiay = await uploadToImageKit(fileGiay);
                 if (currentPaymentMethod === 'Chuyển khoản' && fileBill) urlBill = await uploadToImageKit(fileBill);
 
-                const sdtKhach = document.getElementById('mua-sdt').value.trim();
-                const tenKhach = sdtKhach === '0000000000' ? 'Khách vãng lai' : `Khách ${sdtKhach}`;
-
+                const nowIso = new Date().toISOString();
                 const payload = {
-                    ten: tenKhach,
-                    sdt: sdtKhach,
+                    ten: document.getElementById('mua-ten').value.trim(),
+                    sdt: document.getElementById('mua-sdt').value.trim(),
                     tenGiay: finalShoeName,
                     gia: totalVal,
                     hinhThuc: currentPaymentMethod,
                     urlAnhGiay: urlGiay || "",
                     urlAnhBill: urlBill || "",
-                    thoiGian: new Date().toISOString()
+                    thoiGian: nowIso
                 };
 
-                await window.fbAddDoc(window.fbCollection(window.firebaseDb, "don_mua"), payload);
+                // 1. Lưu vào collection don_mua (tự xóa sau 3 ngày)
+                const docRef = await window.fbAddDoc(window.fbCollection(window.firebaseDb, "don_mua"), payload);
 
-                // Tự động đẩy doanh thu sang collection "thu_chi" cho trang Quản Lý Doanh Thu
-                const nowObj = new Date(payload.thoiGian);
-                const thangNam = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}`;
-                const ghiChuThuChi = `${payload.tenGiay}${sdtKhach && sdtKhach !== '0000000000' ? ' (' + sdtKhach + ')' : ' (Khách lẻ)'}`;
-
-                await window.fbAddDoc(window.fbCollection(window.firebaseDb, "thu_chi"), {
-                    loai: 'THU',
-                    danhMuc: 'Bán giày',
+                // 2. Ghi song song vào collection thu_chi bằng ID cố định pos_<id> để không bao giờ bị trùng lặp
+                const d = new Date(nowIso);
+                const thangNam = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                const ngayStr = `${thangNam}-${String(d.getDate()).padStart(2, '0')}`;
+                const thuChiPayload = {
+                    loai: "THU",
+                    danhMuc: "Bán giày",
                     soTien: totalVal,
                     tienVon: 0,
-                    soLuong: shoeNames.length,
+                    soLuong: totalPairs,
                     hinhThuc: currentPaymentMethod,
-                    ghiChu: ghiChuThuChi,
-                    thoiGian: payload.thoiGian,
+                    ghiChu: `${finalShoeName} (${payload.ten}${payload.sdt && payload.sdt !== '0000000000' ? ' - ' + payload.sdt : ''})`,
+                    thoiGian: nowIso,
+                    ngay: ngayStr,
                     thangNam: thangNam,
-                    nguon: 'auto_pos'
-                });
+                    nguonTuDong: true,
+                    posOrderId: docRef.id
+                };
+                await window.fbSetDoc(window.fbDoc(window.firebaseDb, "thu_chi", `pos_${docRef.id}`), thuChiPayload);
 
-                const teleMsg = `💰 <b>CÓ ĐƠN BÁN GIÀY MỚI</b>\n📞 SĐT: ${payload.sdt}\n👟 Sản phẩm: ${payload.tenGiay}\n💵 Tổng tiền: <b>${formatMoney(payload.gia)}</b> (${payload.hinhThuc})`;
+                const teleMsg = `💰 <b>CÓ ĐƠN BÁN GIÀY MỚI</b>\n👤 Khách: ${payload.ten}\n📞 SĐT: ${payload.sdt}\n👟 Sản phẩm: ${payload.tenGiay}\n💵 Tổng tiền: <b>${formatMoney(payload.gia)}</b> (${payload.hinhThuc})`;
                 sendTelegram(teleMsg);
 
                 showToast("Chốt đơn thành công!", "success");
@@ -682,24 +696,6 @@
                 };
 
                 await window.fbAddDoc(window.fbCollection(window.firebaseDb, "don_giat"), payload);
-
-                // Nếu khách đã thanh toán tiền giặt ngay lúc nhận -> tự động đẩy sang bảng doanh thu thu_chi
-                if (payload.trangThaiThanhToan === 'Đã thanh toán') {
-                    const nowObj = new Date(payload.thoiGian);
-                    const thangNam = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}`;
-                    await window.fbAddDoc(window.fbCollection(window.firebaseDb, "thu_chi"), {
-                        loai: 'THU',
-                        danhMuc: 'Giặt giày',
-                        soTien: 0,
-                        tienVon: 0,
-                        soLuong: 1,
-                        hinhThuc: 'Tiền mặt',
-                        ghiChu: `${payload.dichVu} (${payload.tenKhachHang} - ${payload.sdt})`,
-                        thoiGian: payload.thoiGian,
-                        thangNam: thangNam,
-                        nguon: 'auto_pos'
-                    });
-                }
 
                 const teleMsg = `🫧 <b>CÓ ĐƠN GIẶT GIÀY MỚI</b>\n👤 Khách: ${payload.tenKhachHang}\n📞 SĐT: ${payload.sdt}\n🏷️ Dịch vụ: ${payload.dichVu}\n💵 Thanh toán: ${payload.trangThaiThanhToan}`;
                 sendTelegram(teleMsg);
