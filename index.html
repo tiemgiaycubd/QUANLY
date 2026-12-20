@@ -32,7 +32,7 @@
         
         .loading-overlay {
             position: fixed; inset: 0; background: rgba(255,255,255,0.9);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
             z-index: 9999;
         }
         .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
@@ -40,7 +40,7 @@
 </head>
 <body class="h-full flex flex-col overflow-hidden text-slate-800 font-sans">
 
-    <!-- OVERLAY LOADING -->
+    <!-- OVERLAY LOADING (Mặc định ẩn để vào app tức thì) -->
     <div id="global-loading" class="loading-overlay">
         <div class="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
         <p class="mt-4 text-sm font-bold text-slate-600 animate-pulse">Đang đồng bộ máy chủ...</p>
@@ -57,7 +57,7 @@
                 <p class="text-[10px] text-indigo-100 font-medium mt-0.5 flex items-center">Hệ thống đơn hàng <span class="mx-1">•</span> <i data-lucide="wifi" class="w-3 h-3 mr-0.5"></i>WIFI: 0378155320</p>
             </div>
         </div>
-        <button onclick="fetchDataFromServer()" class="p-2 bg-white/10 hover:bg-white/20 rounded-xl transition shrink-0">
+        <button onclick="fetchDataFromServer(true)" class="p-2 bg-white/10 hover:bg-white/20 rounded-xl transition shrink-0" title="Đồng bộ dữ liệu">
             <i data-lucide="refresh-cw" class="w-5 h-5"></i>
         </button>
     </header>
@@ -69,7 +69,7 @@
     <main class="flex-1 overflow-y-auto bg-slate-50 relative pb-20 no-scrollbar">
         
         <!-- ==================== TRA CỨU ==================== -->
-        <section id="section-tra-cuu" class="p-4 space-y-4 max-w-lg mx-auto block animate-in fade-in duration-200">
+        <section id="section-tra-cuu" class="p-4 space-y-4 max-w-lg mx-auto hidden animate-in fade-in duration-200">
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
                 <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center text-indigo-600"><i data-lucide="search" class="w-4 h-4 mr-2"></i>Tra Cứu Nhanh</h2>
                 <div class="relative">
@@ -92,35 +92,23 @@
             </div>
         </section>
 
-        <!-- ==================== MUA GIÀY ==================== -->
-        <section id="section-mua-giay" class="p-4 max-w-lg mx-auto hidden animate-in fade-in duration-200">
+        <!-- ==================== BÁN GIÀY (MẶC ĐỊNH) ==================== -->
+        <section id="section-mua-giay" class="p-4 max-w-lg mx-auto block animate-in fade-in duration-200">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                     <div class="flex items-center space-x-2 text-indigo-600">
                         <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                         <h2 class="text-sm font-bold text-slate-900 uppercase">Đơn Bán Giày</h2>
                     </div>
-                    <button type="button" onclick="fillAnonymous()" class="px-2.5 py-1 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-[10px] font-bold rounded-lg transition flex items-center space-x-1 border border-indigo-100">
-                        <i data-lucide="user-minus" class="w-3.5 h-3.5"></i><span>Khách Ẩn Danh</span>
-                    </button>
+                    <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100">Chốt nhanh</span>
                 </div>
 
                 <form id="form-mua" onsubmit="submitMuaGiay(event)" class="space-y-4">
-                    <div class="grid grid-cols-2 gap-3 mb-1">
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tên Khách</label>
-                            <input type="text" id="mua-ten" required class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">SĐT</label>
-                            <input type="tel" id="mua-sdt" required class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
-                        </div>
-                    </div>
-
-                    <div class="pt-2 border-t border-slate-100">
+                    <!-- Đã bỏ hoàn toàn Tên khách và SĐT, chỉ giữ Sản phẩm và Giá -->
+                    <div>
                         <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex justify-between items-center">
-                            <span>Sản phẩm</span>
-                            <button type="button" onclick="addShoeRow()" class="text-emerald-600 hover:text-emerald-800 flex items-center space-x-1 bg-emerald-50 px-2 py-1 rounded-lg transition border border-emerald-100">
+                            <span>Sản phẩm & Giá bán</span>
+                            <button type="button" onclick="addShoeRow()" class="text-emerald-600 hover:text-emerald-800 flex items-center space-x-1 bg-emerald-50 px-2.5 py-1 rounded-lg transition border border-emerald-100">
                                 <i data-lucide="plus" class="w-3.5 h-3.5"></i><span class="text-xs font-bold">Thêm đôi</span>
                             </button>
                         </label>
@@ -194,18 +182,46 @@
                         </div>
                     </div>
                     
+                    <!-- Nhu cầu dịch vụ dạng Multiple Choice (Checkbox) -->
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Dịch vụ yêu cầu</label>
-                        <input type="text" id="giat-dichvu" value="Giặt + " required class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-cyan-500 focus:bg-white transition font-bold text-cyan-700">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Nhu cầu dịch vụ (Chọn nhiều)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="giat-nhucau" value="Giặt" class="peer sr-only" checked>
+                                <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 peer-checked:bg-cyan-500 peer-checked:text-white peer-checked:border-cyan-500 transition shadow-sm">
+                                    Giặt
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="giat-nhucau" value="Tẩy ố" class="peer sr-only">
+                                <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 peer-checked:bg-cyan-500 peer-checked:text-white peer-checked:border-cyan-500 transition shadow-sm">
+                                    Tẩy ố
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="giat-nhucau" value="Khâu" class="peer sr-only">
+                                <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 peer-checked:bg-cyan-500 peer-checked:text-white peer-checked:border-cyan-500 transition shadow-sm">
+                                    Khâu
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="giat-nhucau" value="Dán keo" class="peer sr-only">
+                                <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 peer-checked:bg-cyan-500 peer-checked:text-white peer-checked:border-cyan-500 transition shadow-sm">
+                                    Dán keo
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="checkbox" name="giat-nhucau" value="Kí gửi" class="peer sr-only">
+                                <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 peer-checked:bg-cyan-500 peer-checked:text-white peer-checked:border-cyan-500 transition shadow-sm">
+                                    Kí gửi
+                                </div>
+                            </label>
+                        </div>
                     </div>
 
-                    <div class="pt-2">
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Trạng Thái Thanh Toán</label>
-                        <select id="giat-thanhtoan" class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-cyan-500 focus:bg-white font-bold text-slate-700 transition">
-                            <option value="Chưa thanh toán">Chưa thanh toán</option>
-                            <option value="Cọc">Đã cọc</option>
-                            <option value="Đã thanh toán">Đã thanh toán</option>
-                        </select>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ghi chú thêm (nếu có)</label>
+                        <input type="text" id="giat-dichvu" placeholder="VD: Dán mũi trái, ố vàng đế..." class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-cyan-500 focus:bg-white transition font-medium text-slate-700">
                     </div>
 
                     <label class="relative flex flex-col items-center justify-center border-2 border-dashed border-cyan-200 rounded-2xl h-40 cursor-pointer bg-cyan-50/50 hover:bg-cyan-50 hover:border-cyan-300 transition overflow-hidden group mt-4">
@@ -253,11 +269,11 @@
     <!-- BOTTOM NAVIGATION BAR -->
     <nav class="fixed bottom-0 w-full bg-white border-t border-slate-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30 pb-safe">
         <div class="flex justify-around items-center h-16 max-w-lg mx-auto px-2">
-            <button onclick="switchTab('tra-cuu')" id="tab-tra-cuu" class="nav-btn flex flex-col items-center justify-center w-full h-full text-indigo-600">
+            <button onclick="switchTab('tra-cuu')" id="tab-tra-cuu" class="nav-btn flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-indigo-500 transition-colors">
                 <i data-lucide="search" class="w-6 h-6 mb-1"></i>
                 <span class="text-[10px] font-bold">Tra cứu</span>
             </button>
-            <button onclick="switchTab('mua-giay')" id="tab-mua-giay" class="nav-btn flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-indigo-500 transition-colors">
+            <button onclick="switchTab('mua-giay')" id="tab-mua-giay" class="nav-btn flex flex-col items-center justify-center w-full h-full text-indigo-600">
                 <i data-lucide="shopping-bag" class="w-6 h-6 mb-1"></i>
                 <span class="text-[10px] font-bold">Bán giày</span>
             </button>
@@ -319,13 +335,14 @@
         };
 
         let dataStore = { muaGiay: [], giatGiay: [] };
+        let hasLoadedData = false; // Cờ theo dõi trạng thái đồng bộ lazy load
         let currentPaymentMethod = 'Tiền mặt'; 
         let shoeCounter = 1;
 
         window.onload = function() {
             lucide.createIcons();
-            fetchDataFromServer();
-            switchTab('tra-cuu');
+            // Mặc định vào tab Bán giày, KHÔNG đồng bộ dữ liệu để tiết kiệm thời gian & băng thông
+            switchTab('mua-giay');
         };
 
         // Gửi thông báo Telegram
@@ -382,12 +399,6 @@
                 console.error(err);
                 return null;
             }
-        }
-
-        function fillAnonymous() {
-            document.getElementById('mua-ten').value = "Khách vãng lai";
-            document.getElementById('mua-sdt').value = "0000000000";
-            showToast("Đã điền thông tin ẩn danh", "success");
         }
 
         function selectPayment(method) {
@@ -475,8 +486,8 @@
             return results;
         }
 
-        // GỘP DỮ LIỆU BASEROW VÀ FIREBASE
-        async function fetchDataFromServer() {
+        // GỘP DỮ LIỆU BASEROW VÀ FIREBASE (chỉ chạy khi người dùng bấm Tra cứu / Lịch sử / Làm mới)
+        async function fetchDataFromServer(showNotify = false) {
             document.getElementById('global-loading').style.display = 'flex';
             try {
                 dataStore.muaGiay = [];
@@ -506,7 +517,7 @@
 
                     for (let row of giatRes) {
                         dataStore.giatGiay.push({
-                            id: `bsr_${row.id}`, tenKhachHang: row["Tên khách hàng"] || "", sdt: row["Số điện thoại"] || "",
+                            id: `bsr_${row.id}`, maDon: row["Mã đơn"] || "", tenKhachHang: row["Tên khách hàng"] || "", sdt: row["Số điện thoại"] || "",
                             dichVu: row["Dịch vụ"] || "", trangThaiThanhToan: row["Trạng thái thanh toán"]?.value || row["Trạng thái thanh toán"] || "Chưa thanh toán",
                             trangThaiXuLy: row["Trạng thái xử lý"]?.value || row["Trạng thái xử lý"] || "Đang xử lý", thoiGian: row["Thời gian"],
                             urlAnhGiayGiat: row["Link ảnh giày giặt"]?.[0]?.url || ""
@@ -537,16 +548,17 @@
                         if(data.migrated) return; 
                         
                         dataStore.giatGiay.push({
-                            id: docSnap.id, tenKhachHang: data.tenKhachHang || "", sdt: data.sdt || "", dichVu: data.dichVu || "",
+                            id: docSnap.id, maDon: data.maDon || "", tenKhachHang: data.tenKhachHang || "", sdt: data.sdt || "", dichVu: data.dichVu || "",
                             trangThaiThanhToan: data.trangThaiThanhToan || "Chưa thanh toán", trangThaiXuLy: data.trangThaiXuLy || "Đang xử lý",
                             thoiGian: data.thoiGian, urlAnhGiayGiat: data.urlAnhGiayGiat || ""
                         });
                     });
                 }
 
+                hasLoadedData = true;
                 renderHistoryList();
                 if(document.getElementById('input-search').value.trim() !== "") executeSearch();
-                showToast("Đồng bộ máy chủ thành công!", "success");
+                if (showNotify) showToast("Đồng bộ máy chủ thành công!", "success");
             } catch (err) {
                 console.error(err);
                 showToast(err.message || "Lỗi kết nối máy chủ", "danger");
@@ -555,7 +567,7 @@
             }
         }
 
-        // CHỐT ĐƠN MUA GIÀY MỚI (LƯU FIREBASE + ĐỒNG BỘ SANG THU_CHI VỚI ID CỐ ĐỊNH CHỐNG TRÙNG)
+        // CHỐT ĐƠN BÁN GIÀY MỚI (ĐÃ BỎ TÊN & SĐT)
         async function submitMuaGiay(e) {
             e.preventDefault();
             const btn = document.getElementById('btn-submit-mua');
@@ -600,8 +612,8 @@
 
                 const nowIso = new Date().toISOString();
                 const payload = {
-                    ten: document.getElementById('mua-ten').value.trim(),
-                    sdt: document.getElementById('mua-sdt').value.trim(),
+                    ten: "Khách lẻ",
+                    sdt: "",
                     tenGiay: finalShoeName,
                     gia: totalVal,
                     hinhThuc: currentPaymentMethod,
@@ -624,7 +636,7 @@
                     tienVon: 0,
                     soLuong: totalPairs,
                     hinhThuc: currentPaymentMethod,
-                    ghiChu: `${finalShoeName} (${payload.ten}${payload.sdt && payload.sdt !== '0000000000' ? ' - ' + payload.sdt : ''})`,
+                    ghiChu: finalShoeName,
                     thoiGian: nowIso,
                     ngay: ngayStr,
                     thangNam: thangNam,
@@ -633,7 +645,12 @@
                 };
                 await window.fbSetDoc(window.fbDoc(window.firebaseDb, "thu_chi", `pos_${docRef.id}`), thuChiPayload);
 
-                const teleMsg = `💰 <b>CÓ ĐƠN BÁN GIÀY MỚI</b>\n👤 Khách: ${payload.ten}\n📞 SĐT: ${payload.sdt}\n👟 Sản phẩm: ${payload.tenGiay}\n💵 Tổng tiền: <b>${formatMoney(payload.gia)}</b> (${payload.hinhThuc})`;
+                // Cập nhật trực tiếp vào dataStore nếu đã từng load lịch sử
+                if (hasLoadedData) {
+                    dataStore.muaGiay.push({ id: docRef.id, ...payload });
+                }
+
+                const teleMsg = `💰 <b>CÓ ĐƠN BÁN GIÀY MỚI</b>\n👟 Sản phẩm: ${payload.tenGiay}\n💵 Tổng tiền: <b>${formatMoney(payload.gia)}</b> (${payload.hinhThuc})`;
                 sendTelegram(teleMsg);
 
                 showToast("Chốt đơn thành công!", "success");
@@ -645,20 +662,15 @@
                 document.getElementById('mua-preview-bill').style.backgroundImage = "";
                 document.getElementById('mua-preview-bill').classList.add('hidden');
                 document.getElementById('mua-ph-bill').classList.remove('hidden');
-                
+
                 shoeCounter = 1;
-                const container = document.getElementById('shoe-container');
-                container.innerHTML = `
+                document.getElementById('shoe-container').innerHTML = `
                     <div class="flex space-x-2 shoe-row w-full items-center">
                         <input type="text" value="Giày Sneaker" required class="shoe-name flex-1 min-w-0 px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
                         <input type="number" placeholder="Giá..." required onblur="handlePriceBlur(this); calculateTotal()" onkeyup="calculateTotal()" class="shoe-price flex-1 min-w-0 px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-black text-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:bg-white transition text-right">
                     </div>`;
-                
                 document.getElementById('total-price-display').classList.add('hidden');
                 selectPayment('Tiền mặt');
-                
-                await fetchDataFromServer();
-                switchTab('lich-su');
             } catch (err) {
                 console.error(err);
                 showToast("Lỗi: " + err.message, "danger");
@@ -667,6 +679,21 @@
                 btn.innerHTML = originalBtnHtml;
                 lucide.createIcons();
             }
+        }
+                
+        // Hàm tạo mã đơn ngẫu nhiên gồm 1 chữ cái và 2 chữ số không trùng lặp
+        function generateUniqueOrderCode() {
+            const existingCodes = new Set(dataStore.giatGiay.map(g => g.maDon).filter(Boolean));
+            const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // Bỏ I, O cho đỡ nhầm với 1, 0
+            let code = "";
+            let attempts = 0;
+            do {
+                const char = letters.charAt(Math.floor(Math.random() * letters.length));
+                const num = String(Math.floor(Math.random() * 100)).padStart(2, '0');
+                code = `${char}${num}`;
+                attempts++;
+            } while (existingCodes.has(code) && attempts < 200);
+            return code;
         }
 
         // NHẬN ĐƠN GIẶT GIÀY MỚI (LƯU FIREBASE)
@@ -681,35 +708,49 @@
             let fileGiay = document.getElementById('giat-anhgiay').files[0];
             let urlGiayGiat = "";
 
+            // Lấy nhu cầu từ checkbox (multiple choice) + ghi chú thêm
+            const checkedBoxes = document.querySelectorAll('input[name="giat-nhucau"]:checked');
+            const selectedServices = Array.from(checkedBoxes).map(cb => cb.value);
+            if (selectedServices.length === 0) selectedServices.push('Giặt');
+            const nhuCauVal = selectedServices.join(' + ');
+            const ghiChuThem = document.getElementById('giat-dichvu').value.trim();
+            const finalDichVu = ghiChuThem ? `${nhuCauVal} - ${ghiChuThem}` : nhuCauVal;
+
+            const maDon = generateUniqueOrderCode();
+
             try {
                 if (fileGiay) fileGiay = await compressImage(fileGiay);
                 if (fileGiay) urlGiayGiat = await uploadToImageKit(fileGiay);
 
                 const payload = {
+                    maDon: maDon,
                     tenKhachHang: document.getElementById('giat-ten').value.trim(),
                     sdt: document.getElementById('giat-sdt').value.trim(),
-                    dichVu: document.getElementById('giat-dichvu').value.trim(),
-                    trangThaiThanhToan: document.getElementById('giat-thanhtoan').value,
+                    dichVu: finalDichVu,
                     trangThaiXuLy: "Đang xử lý",
                     urlAnhGiayGiat: urlGiayGiat || "",
                     thoiGian: new Date().toISOString()
                 };
 
-                await window.fbAddDoc(window.fbCollection(window.firebaseDb, "don_giat"), payload);
+                const docRef = await window.fbAddDoc(window.fbCollection(window.firebaseDb, "don_giat"), payload);
 
-                const teleMsg = `🫧 <b>CÓ ĐƠN GIẶT GIÀY MỚI</b>\n👤 Khách: ${payload.tenKhachHang}\n📞 SĐT: ${payload.sdt}\n🏷️ Dịch vụ: ${payload.dichVu}\n💵 Thanh toán: ${payload.trangThaiThanhToan}`;
+                if (hasLoadedData) {
+                    dataStore.giatGiay.push({ id: docRef.id, ...payload });
+                }
+
+                const teleMsg = `🫧 <b>CÓ ĐƠN GIẶT GIÀY MỚI [#${payload.maDon}]</b>\n👤 Khách: ${payload.tenKhachHang}\n📞 SĐT: ${payload.sdt}\n🏷️ Dịch vụ: <b>${payload.dichVu}</b>`;
                 sendTelegram(teleMsg);
 
-                showToast("Nhận đơn giặt thành công!", "success");
+                showToast(`Nhận đơn thành công! Mã: ${maDon}`, "success");
                 
                 document.getElementById('form-giat').reset();
-                document.getElementById('giat-dichvu').value = "Giặt + "; 
+                // Đặt lại checkbox mặc định chỉ chọn Giặt
+                document.querySelectorAll('input[name="giat-nhucau"]').forEach(cb => {
+                    cb.checked = (cb.value === 'Giặt');
+                });
                 document.getElementById('giat-preview-giay').style.backgroundImage = "";
                 document.getElementById('giat-preview-giay').classList.add('hidden');
                 document.getElementById('giat-ph-giay').classList.remove('hidden');
-                
-                await fetchDataFromServer();
-                switchTab('lich-su');
             } catch (err) {
                 console.error(err);
                 showToast("Lỗi: " + err.message, "danger");
@@ -738,20 +779,38 @@
                 const row = document.createElement('div'); const imgUrl = item.filterType === 'mua' ? item.urlAnhGiay : item.urlAnhGiayGiat;
                 row.className = "bg-white border border-slate-100 rounded-2xl p-4 shadow-sm hover:shadow-md transition";
                 
-                let phoneHtml = '';
-                if (item.filterType === 'giat' && item.sdt) {
-                    phoneHtml = `
+                let detailHtml = '';
+                if (item.filterType === 'mua') {
+                    detailHtml = `
+                        <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 font-extrabold text-[9px] rounded-md uppercase">Bán giày</span>
+                        <div class="text-lg font-black text-indigo-600 pt-1">${formatMoney(item.gia)}</div>
+                        <div class="text-[10px] text-slate-500 font-medium mt-0.5">${formatDate(item.thoiGian)} • ${item.hinhThuc}</div>
+                        <h4 class="text-xs font-bold text-slate-800 mt-1.5 leading-tight">${item.tenGiay}</h4>
+                    `;
+                } else {
+                    const phoneHtml = item.sdt ? `
                     <div class="mt-2 flex items-center space-x-1.5">
                         <span class="text-xs font-black text-slate-800 bg-slate-100 px-2 py-1 rounded-md border border-slate-200">${item.sdt}</span>
                         <button onclick="copySdt(event, '${item.sdt}')" class="p-1 bg-cyan-50 hover:bg-cyan-100 text-cyan-600 rounded-md transition" title="Copy SĐT"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
                         <a href="tel:${item.sdt}" class="p-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded-md transition" title="Gọi SĐT"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i></a>
-                    </div>`;
+                    </div>` : '';
+
+                    detailHtml = `
+                        <div class="flex flex-wrap items-center gap-1">
+                            ${item.maDon ? `<span class="px-2 py-0.5 bg-slate-800 text-white font-black text-[10px] rounded-md tracking-wider">#${item.maDon}</span>` : ''}
+                            <span class="px-2 py-0.5 bg-cyan-50 text-cyan-700 font-extrabold text-[9px] rounded-md uppercase">Dịch vụ</span>
+                            <span class="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 font-extrabold text-[9px] rounded-md">${item.dichVu || "Giặt"}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-500 font-medium mt-1.5">${formatDate(item.thoiGian)}</div>
+                        <h4 class="text-xs font-bold text-slate-900 mt-1 leading-tight">Khách: ${item.tenKhachHang}</h4>
+                        ${phoneHtml}
+                    `;
                 }
 
                 if (imgUrl) {
-                    row.innerHTML = `<div class="grid grid-cols-2 gap-4"><div><span class="px-2 py-0.5 ${item.filterType==='mua'?'bg-indigo-50 text-indigo-700':'bg-cyan-50 text-cyan-700'} font-extrabold text-[9px] rounded-md uppercase">${item.filterType==='mua'?'Mua giày':'Dịch vụ giặt'}</span><div class="text-lg font-black ${item.filterType==='mua'?'text-indigo-600':'text-cyan-600'} pt-1">${item.filterType==='mua'?formatMoney(item.gia):''}</div><div class="text-[10px] text-slate-500 font-medium mt-1">${formatDate(item.thoiGian)}</div><h4 class="text-xs font-bold text-slate-900 mt-1.5 leading-tight">Khách: ${item.filterType==='mua'?item.ten:item.tenKhachHang}</h4>${phoneHtml}</div><div class="relative aspect-[4/3] rounded-xl overflow-hidden border border-slate-200 cursor-pointer shadow-sm group" onclick="openImageZoom('${imgUrl}')"><img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"></div></div>`;
+                    row.innerHTML = `<div class="grid grid-cols-2 gap-4 items-center"><div>${detailHtml}</div><div class="relative aspect-[4/3] rounded-xl overflow-hidden border border-slate-200 cursor-pointer shadow-sm group" onclick="openImageZoom('${imgUrl}')"><img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"></div></div>`;
                 } else {
-                    row.innerHTML = `<div><span class="px-2 py-0.5 ${item.filterType==='mua'?'bg-indigo-50 text-indigo-700':'bg-cyan-50 text-cyan-700'} font-extrabold text-[9px] rounded-md uppercase">${item.filterType==='mua'?'Mua giày':'Dịch vụ giặt'}</span><div class="text-lg font-black text-slate-900 mt-1">${item.filterType==='mua'?formatMoney(item.gia):''}</div><div class="text-[10px] text-slate-500 font-medium mt-1">${formatDate(item.thoiGian)}</div><h4 class="text-xs font-bold text-slate-900 mt-1.5 leading-tight">Khách: ${item.filterType==='mua'?item.ten:item.tenKhachHang}</h4>${phoneHtml}</div>`;
+                    row.innerHTML = `<div>${detailHtml}</div>`;
                 }
                 listContainer.appendChild(row);
             });
@@ -765,25 +824,28 @@
             const q = document.getElementById('input-search').value.trim().toLowerCase(); const res = document.getElementById('search-results'); res.innerHTML = "";
             if (!q) { res.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm flex flex-col items-center"><i data-lucide="folder-search" class="w-12 h-12 mb-2 text-slate-200"></i>Gõ SĐT hoặc từ khóa để tra cứu hồ sơ</div>`; lucide.createIcons(); return; }
             let sdtSet = new Set();
-            dataStore.muaGiay.forEach(m => { if (m.sdt.includes(q) || m.ten.toLowerCase().includes(q) || m.tenGiay.toLowerCase().includes(q)) sdtSet.add(m.sdt); });
-            dataStore.giatGiay.forEach(g => { if (g.sdt.includes(q) || g.tenKhachHang.toLowerCase().includes(q)) sdtSet.add(g.sdt); });
+            dataStore.muaGiay.forEach(m => { if ((m.sdt && m.sdt.includes(q)) || (m.ten && m.ten.toLowerCase().includes(q)) || (m.tenGiay && m.tenGiay.toLowerCase().includes(q))) sdtSet.add(m.sdt || 'Khách lẻ'); });
+            dataStore.giatGiay.forEach(g => { if ((g.sdt && g.sdt.includes(q)) || (g.tenKhachHang && g.tenKhachHang.toLowerCase().includes(q)) || (g.dichVu && g.dichVu.toLowerCase().includes(q)) || (g.maDon && g.maDon.toLowerCase().includes(q))) sdtSet.add(g.sdt); });
             if (sdtSet.size === 0) { res.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm flex flex-col items-center"><i data-lucide="ghost" class="w-12 h-12 mb-2 text-slate-200"></i>Không tìm thấy kết quả</div>`; lucide.createIcons(); return; }
 
             sdtSet.forEach(sdt => {
-                let cm = dataStore.muaGiay.filter(m => m.sdt === sdt).map(m => ({ type: 'Mua', ...m, dateObj: new Date(m.thoiGian) }));
+                let cm = dataStore.muaGiay.filter(m => (m.sdt || 'Khách lẻ') === sdt).map(m => ({ type: 'Mua', ...m, dateObj: new Date(m.thoiGian) }));
                 let cg = dataStore.giatGiay.filter(g => g.sdt === sdt).map(g => ({ type: 'Giặt', ...g, dateObj: new Date(g.thoiGian) }));
-                let name = cm.length > 0 ? cm[0].ten : (cg.length > 0 ? cg[0].tenKhachHang : "Khách");
+                let name = cg.length > 0 ? cg[0].tenKhachHang : (cm.length > 0 ? cm[0].ten : "Khách lẻ");
                 let all = [...cm, ...cg].sort((a, b) => b.dateObj - a.dateObj);
                 
+                let sdtDisplay = (sdt && sdt !== 'Khách lẻ') ? `
+                    <div class="flex items-center space-x-1.5 shrink-0">
+                        <span class="text-xs font-bold text-slate-800 bg-slate-100 px-2 py-1 rounded-md border border-slate-200">${sdt}</span>
+                        <button onclick="copySdt(event, '${sdt}')" class="p-1.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-600 rounded-md transition" title="Copy SĐT"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                        <a href="tel:${sdt}" class="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded-md transition" title="Gọi SĐT"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i></a>
+                    </div>` : `<span class="text-[10px] font-bold text-slate-400">Không SĐT</span>`;
+
                 res.innerHTML += `
                 <div class="bg-white border border-slate-100 rounded-2xl p-4 mb-3 shadow-sm">
                     <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
                         <h3 class="text-sm font-black text-slate-900 truncate pr-2">${name}</h3>
-                        <div class="flex items-center space-x-1.5 shrink-0">
-                            <span class="text-xs font-bold text-slate-800 bg-slate-100 px-2 py-1 rounded-md border border-slate-200">${sdt}</span>
-                            <button onclick="copySdt(event, '${sdt}')" class="p-1.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-600 rounded-md transition" title="Copy SĐT"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-                            <a href="tel:${sdt}" class="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded-md transition" title="Gọi SĐT"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i></a>
-                        </div>
+                        ${sdtDisplay}
                     </div>
                     <div class="space-y-3">
                         ${all.map(t => {
@@ -795,7 +857,7 @@
                                 <div class="flex items-stretch gap-3 bg-slate-50 p-2 border border-slate-200 rounded-xl">
                                     ${imgHtml}
                                     <div class="flex-1 flex flex-col justify-center py-1 overflow-hidden">
-                                        <div><span class="text-indigo-600 font-extrabold bg-indigo-100 px-1.5 py-0.5 rounded-md text-[9px] uppercase tracking-wider">Mua giày</span></div>
+                                        <div><span class="text-indigo-600 font-extrabold bg-indigo-100 px-1.5 py-0.5 rounded-md text-[9px] uppercase tracking-wider">Bán giày</span></div>
                                         <div class="mt-1 font-bold text-slate-800 text-sm leading-tight truncate">${t.tenGiay}</div>
                                         <div class="font-black text-indigo-600 text-base mt-0.5">${formatMoney(t.gia)}</div>
                                         <div class="text-[10px] text-slate-400 mt-1">${formatDate(t.thoiGian)}</div>
@@ -806,9 +868,11 @@
                                 <div class="flex items-stretch gap-3 bg-slate-50 p-2 border border-slate-200 rounded-xl">
                                     ${imgHtml}
                                     <div class="flex-1 flex flex-col justify-center py-1 overflow-hidden">
-                                        <div><span class="text-cyan-600 font-extrabold bg-cyan-100 px-1.5 py-0.5 rounded-md text-[9px] uppercase tracking-wider">Giặt giày</span></div>
-                                        <div class="mt-1 font-bold text-slate-800 text-sm leading-tight truncate">${t.dichVu || "Dịch vụ giặt"}</div>
-                                        <div class="text-xs font-bold text-slate-600 mt-0.5">TT: ${t.trangThaiThanhToan}</div>
+                                        <div class="flex items-center gap-1">
+                                            ${t.maDon ? `<span class="bg-slate-800 text-white font-black px-1.5 py-0.5 rounded-md text-[9px] tracking-wider">#${t.maDon}</span>` : ''}
+                                            <span class="text-cyan-600 font-extrabold bg-cyan-100 px-1.5 py-0.5 rounded-md text-[9px] uppercase tracking-wider">Dịch vụ</span>
+                                        </div>
+                                        <div class="mt-1 font-bold text-slate-800 text-sm leading-tight truncate">${t.dichVu || "Giặt"}</div>
                                         <div class="text-[10px] text-slate-400 mt-1">${formatDate(t.thoiGian)}</div>
                                     </div>
                                 </div>`;
@@ -820,7 +884,7 @@
             lucide.createIcons();
         }
 
-        function switchTab(tabId) {
+        async function switchTab(tabId) {
             ['tra-cuu', 'mua-giay', 'giat-giay', 'lich-su'].forEach(id => {
                 const s = document.getElementById(`section-${id}`);
                 const b = document.getElementById(`tab-${id}`);
@@ -833,7 +897,13 @@
                     b.className = "nav-btn flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-600 transition";
                 }
             });
-            if (tabId === 'lich-su') renderHistoryList();
+
+            // Chỉ đồng bộ dữ liệu khi người dùng bấm vào Tra cứu hoặc Lịch sử lần đầu
+            if ((tabId === 'tra-cuu' || tabId === 'lich-su') && !hasLoadedData) {
+                await fetchDataFromServer(false);
+            } else if (tabId === 'lich-su') {
+                renderHistoryList();
+            }
         }
 
         function formatMoney(amount) { return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount); }
